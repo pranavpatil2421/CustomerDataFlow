@@ -1,0 +1,39 @@
+check for postgresql intergration
+check for supabase intergration
+------------------------------
+
+Clone below repo for local use 
+
+create virtual environment and use below command to get all requirements
+
+python -m pip install requiremets.py
+once load everything run app as below 
+
+python -m uvicorn backend.app:app --reload
+------------------------------------------
+
+Try with basic git command to check github push setup, from initializing git,
+
+# 1. Initialize git in your project folder (run this in your project root)
+git init
+
+# 2. Add all files and make your first commit
+git add .
+git commit -m "Initial commit"
+
+# 3. Add your GitHub remote (replace <your-username>/<repo-name>.git with your actual repo URL)
+git remote add origin https://github.com/<your-username>/<repo-name>.git
+
+# 4. Check the remote setup
+git remote -v
+
+# 5. Push your code to GitHub (main branch, use 'master' if that's your default)
+git push -u origin main
+git push -u origin master
+
+# 6. Check your current branch and remote tracking
+git status
+git branch -vv
+-----------------
+
+

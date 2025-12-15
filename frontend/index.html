@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Customer Details</title>   
+  <style>
+    :root{
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --accent: #2563eb;
+      --muted: #6b7280;
+      --success: #10b981;
+      --danger: #ef4444;
+      --shadow: 0 6px 18px rgba(16,24,40,0.08);
+    }
+    *{box-sizing:border-box}
+    body{font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial; background:var(--bg); margin:0; padding:32px; color:#0f172a}
+    .outer{display:flex;min-height:100vh}
+    .sidebar{width:220px;background:linear-gradient(180deg,#f3f7fb,#f8fbff);padding:28px}
+    .brand{font-weight:700;margin-bottom:24px}
+    .steps{display:flex;flex-direction:column;gap:18px}
+    .step{display:flex;gap:12px;align-items:center;color:#6b7280}
+    .step .dot{width:14px;height:14px;border-radius:50%}
+    .dot.blue{background:#2563eb}
+    .dot.grey{background:#cbd5e1}
+    .step.active{color:#0f172a;font-weight:600}
+    .content{flex:1;padding:32px}
+    h2{text-align:center;margin:0 0 16px}
+    .card{background:#fff;border-radius:8px;padding:20px;box-shadow:0 6px 18px rgba(16,24,40,0.06);max-width:960px;margin:0 auto}
+    .form-grid{display:grid;grid-template-columns:1fr 360px;gap:20px}
+    .field{margin-bottom:12px}
+    label{display:block;color:#6b7280;margin-bottom:6px;font-size:0.9rem}
+    input[type=text], textarea{width:100%;padding:10px;border-radius:6px;border:1px solid #e6eef7}
+    .right-col .box{border:1px solid #eef2f7;padding:12px;border-radius:6px}
+    <!doctype html>
+    <html lang="en">
+    <head>
+      <meta charset="utf-8" />
+      <meta name="viewport" content="width=device-width,initial-scale=1" />
+      <title>Customer Details (React)</title>
+      <style>
+        :root{
+          --bg: #f6f8fb;
+          --card: #ffffff;
+          --accent: #2563eb;
+          --muted: #6b7280;
+          --success: #10b981;
+          --danger: #ef4444;
+          --shadow: 0 6px 18px rgba(16,24,40,0.08);
+        }
+        *{box-sizing:border-box}
+        body{font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial; background:var(--bg); margin:0; padding:32px; color:#0f172a}
+        .outer{display:flex;min-height:100vh}
+        .sidebar{width:220px;background:linear-gradient(180deg,#f3f7fb,#f8fbff);padding:28px}
+        .brand{font-weight:700;margin-bottom:24px}
+        .steps{display:flex;flex-direction:column;gap:18px}
+        .step{display:flex;gap:12px;align-items:center;color:#6b7280}
+        .step .dot{width:14px;height:14px;border-radius:50%}
+        .dot.blue{background:#2563eb}
+        .dot.grey{background:#cbd5e1}
+        .step.active{color:#0f172a;font-weight:600}
+        .content{flex:1;padding:32px}
+        h2{text-align:center;margin:0 0 16px}
+        .card{background:#fff;border-radius:8px;padding:20px;box-shadow:0 6px 18px rgba(16,24,40,0.06);max-width:960px;margin:0 auto}
+        .form-grid{display:grid;grid-template-columns:1fr 360px;gap:20px}
+        .field{margin-bottom:12px}
+        label{display:block;color:#6b7280;margin-bottom:6px;font-size:0.9rem}
+        input[type=text], textarea{width:100%;padding:10px;border-radius:6px;border:1px solid #e6eef7}
+        .right-col .box{border:1px solid #eef2f7;padding:12px;border-radius:6px}
+        .industries{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+        .center-actions{text-align:center;margin:18px 0}
+        #nextBtn{background:#60a5fa;color:#fff;border:none;padding:10px 26px;border-radius:12px;cursor:pointer}
+        .page-footer{display:flex;justify-content:center;gap:18px;margin-top:18px;color:#6b7280}
+        .message.success{color:var(--success)}
+        .message.error{color:var(--danger)}
+        @media(max-width:900px){.form-grid{grid-template-columns:1fr}}
+      </style>
+    </head>
+    <body>
+      <div id="root"></div>
+      <script src="react.development.js"></script>
+      <script src="react-dom.development.js"></script>
+      <script>
+        // React Customer Details Form
+        // Uses React 18 UMD build, single file for demo/prototype
+        // All major sections and functions are commented for clarity
+
+        const { useState } = React;
+
+        // Utility: initial form state
+        const initialFormState = {
+          organization: '', contact_person: '', designation: '', email: '', mobile: '', address: '',
+          industries: [], industry_other: '', prefer_dates: ''
+        };
+
+        // Utility: list of industry options
+        const industryList = ["Automotive","Consumer","IoT","Military","Medical","Telecom","Lighting","Avionics","Industrial","Others"];
+
+        // Modular: handle change for all fields
+        function handleFormChange(form, setForm) {
+          return function(e) {
+            const { name, value, type, checked } = e.target;
+            if (name === 'industries') {
+              setForm(f => ({ ...f, industries: checked ? [...f.industries, value] : f.industries.filter(v => v !== value) }));
+            } else if (name === 'industry_other') {
+              setForm(f => ({ ...f, industry_other: value }));
+            } else {
+              setForm(f => ({ ...f, [name]: value }));
+            }
+          };
+        }
+
+        // Modular: extract customer details
+        function getCustomerDetails(form) {
+          return {
+            ...form,
+            industries: [...form.industries, ...(form.industry_other ? [form.industry_other] : [])]
+          };
+        }
+
+        // Modular: render left column fields
+        function renderLeftFields(form, handleChange) {
+          return [
+            { field: 'organization', label: 'Name of Organization' },
+            { field: 'contact_person', label: 'Contact Person' },
+            { field: 'designation', label: 'Designation' },
+            { field: 'email', label: 'Email ID' },
+            { field: 'mobile', label: 'Mobile No.' }
+          ].map(({ field, label }) =>
+            React.createElement('div', { className: 'field', key: field },
+              React.createElement('label', { htmlFor: field }, label),
+              React.createElement('input', {
+                id: field, name: field, type: 'text', value: form[field], onChange: handleChange
+              })
+            )
+          ).concat([
+            React.createElement('div', { className: 'field', key: 'address' },
+              React.createElement('label', { htmlFor: 'address' }, 'Address'),
+              React.createElement('textarea', {
+                id: 'address', name: 'address', rows: 4, value: form.address, onChange: handleChange
+              })
+            )
+          ]);
+        }
+
+        // Modular: render right column fields
+        function renderRightFields(form, handleChange) {
+          return [
+            React.createElement('div', { className: 'box', key: 'industries' },
+              React.createElement('label', null, 'Industry/ Application'),
+              React.createElement('div', { className: 'industries' },
+                industryList.map(ind =>
+                  React.createElement('label', { key: ind },
+                    React.createElement('input', {
+                      type: 'checkbox', name: 'industries', value: ind,
+                      checked: form.industries.includes(ind), onChange: handleChange
+                    }), ' ', ind
+                  )
+                )
+              ),
+              React.createElement('input', {
+                name: 'industry_other', id: 'industry_other', placeholder: 'Specify', style: { marginTop: 8 },
+                value: form.industry_other, onChange: handleChange
+              })
+            ),
+            React.createElement('div', { className: 'field', key: 'prefer_dates' },
+              React.createElement('label', { htmlFor: 'prefer_dates' }, 'Preferable Dates (for Calibration)'),
+              React.createElement('input', {
+                id: 'prefer_dates', name: 'prefer_dates', type: 'text', value: form.prefer_dates, onChange: handleChange
+              })
+            )
+          ];
+        }
+
+        // Main customer form component
+        function CustomerForm() {
+          // Form state: all input fields
+          const [form, setForm] = useState(initialFormState);
+          // Saving state for button
+          const [saving, setSaving] = useState(false);
+          // Message state for feedback
+          const [msg, setMsg] = useState(null);
+
+          // Modular change handler
+          const handleChange = handleFormChange(form, setForm);
+
+          // Submit handler for form
+          async function handleSubmit(e) {
+            e.preventDefault();
+            setSaving(true); setMsg(null);
+            const payload = getCustomerDetails(form);
+            try {
+              // POST to backend API
+              const res = await fetch('/customers', {
+                method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload)
+              });
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              const data = await res.json();
+              setMsg({ type: 'success', text: 'Saved — ID ' + data.id });
+              // Reset form after save
+              setForm(initialFormState);
+            } catch (err) {
+              setMsg({ type: 'error', text: 'Error: ' + err.message });
+            } finally {
+              setSaving(false);
+            }
+          }
+
+          // UI rendering
+          return (
+            React.createElement('form', { className: 'card', onSubmit: handleSubmit, style: { margin: 0 } },
+              // Form grid: left and right columns
+              React.createElement('div', { className: 'form-grid' },
+                React.createElement('div', { className: 'left-col' }, renderLeftFields(form, handleChange)),
+                React.createElement('div', { className: 'right-col' }, renderRightFields(form, handleChange))
+              ),
+              // Action buttons
+              React.createElement('div', { className: 'center-actions' },
+                React.createElement('button', { id: 'nextBtn', type: 'submit', disabled: saving, style: { background: '#3b82f6', color: '#fff', borderRadius: '8px', fontWeight: 600, fontSize: '1rem', minWidth: 120 } }, saving ? 'Saving...' : 'Next'),
+                // Button to extract customer details and log to console (for demo)
+                React.createElement('button', {
+                  type: 'button', style: { marginLeft: 12, background: '#e0e7ef', color: '#2563eb', borderRadius: '8px', fontWeight: 500 },
+                  onClick: () => { console.log('Extracted customer details:', getCustomerDetails(form)); }
+                }, 'Extract Data')
+              ),
+              // Feedback message
+              msg && React.createElement('div', { className: 'message ' + msg.type, style: { textAlign: 'center', marginTop: 10 } }, msg.text)
+            )
+          );
+        }
+
+        function App() {
+          const steps = [
+            'Customer Details',
+            'Calibration Request',
+            'Calibration Insight',
+            'Review & Submit'
+          ];
+          return React.createElement('div', { className: 'outer' },
+            React.createElement('div', { className: 'sidebar' },
+              React.createElement('div', { className: 'brand', style: { marginBottom: 16, fontWeight: 600, fontSize: '1.1rem' } }, '240KW'),
+              React.createElement('nav', { className: 'steps' },
+                steps.map((step, i) =>
+                  React.createElement('div', { className: 'step' + (i === 0 ? ' active' : ''), key: step, style: { fontWeight: i === 0 ? 600 : 400 } },
+                    React.createElement('div', { className: 'dot ' + (i === 0 ? 'blue' : 'grey') }),
+                    React.createElement('div', null, step)
+                  )
+                )
+              )
+            ),
+            React.createElement('main', { className: 'content' },
+              React.createElement('h2', { style: { fontWeight: 500, marginBottom: 18 } }, 'Customer Details'),
+              React.createElement(CustomerForm, null),
+              React.createElement('footer', { className: 'page-footer' },
+                React.createElement('a', { href: '#', style: { marginRight: 18 } }, 'Help'),
+                React.createElement('a', { href: '#', style: { marginRight: 18 } }, 'Privacy'),
+                React.createElement('a', { href: '#' }, 'Terms')
+              )
+            )
+          );
+        }
+        ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+      </script>
+    </body>
+    </html>
+
+
